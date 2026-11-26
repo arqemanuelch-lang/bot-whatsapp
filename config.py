@@ -79,7 +79,7 @@ PREFIJOS_SIN_SEGUIMIENTO = ["54911", "5411"]
 COMENTARIO_LINK = ""
 # Segundos de espera entre cada mensaje cuando el cliente ve un producto (la imagen va primero).
 # Cada producto puede tener la suya con "pausa": N dentro de su bloque.
-PAUSA_MENSAJES = 10
+PAUSA_MENSAJES = 5
 # SEGUIMIENTO INTENSIVO a quien pide los datos de pago (COMPRAR / ALIAS) y no manda el comprobante.
 # Cada paso es (segundos desde que pidió el alias, texto). Se repite hasta que manda el comprobante,
 # escribe "no gracias" / "no me interesa", o pasan 23 horas (WhatsApp no deja mandar mensajes
@@ -711,15 +711,30 @@ PRODUCTOS = {
         "imagen_muestra": "https://i.ibb.co/vCBXW7qt/A-A.png",  # foto de muestra, se manda antes del precio
         "emoji_ficha": "💪",
         # PROMO "solo por hoy": todavía sin definir (a pedido, con el precio nuevo de $8.999).
-        "sin_recordatorio_corto": True,
+        # A los 3 minutos sin hacer nada (ni tocar un botón ni escribir): pregunta si miró todo lo que incluye.
+        "recordatorio_corto": {
+            "segundos": 180,
+            "texto": (
+                "¡Hola{nombre}! 😊 ¿Cómo va todo?\n\n"
+                "Quería saber si pudiste mirar todo lo que incluye *TAPOUT XT* 🥊\n\n"
+                "🎥 Tenés *25 entrenamientos en video* (12 de TAPOUT XT y 13 de TAPOUT), y además te llevás "
+                "de regalo, aparte:\n"
+                "📋 Plan de entrenamiento\n"
+                "🥗 Plan de alimentación\n"
+                "🔥 Guía de adelgazamiento de 10 días\n\n"
+                "💰 Todo por un *pago único de $8.999*.\n\n"
+                "¿Te quedó alguna duda? Preguntame lo que quieras, que te respondo enseguida 🙌\n\n"
+                "Y si ya lo decidiste, tocá *QUIERO* y te paso los datos 👇"
+            ),
+        },
         "saludo": (
-            "🥊 ¡Hola{nombre}! 👋 Bienvenido a *TAPOUT XT*.\n\n"
-            "🔥 ¿Te gustaría entrenar desde casa con un programa que combina movimientos de "
-            "artes marciales, fuerza y resistencia?\n\n"
-            "Con *TAPOUT XT* podés seguir entrenamientos organizados desde tu celular, "
-            "computadora o TV compatible.\n\n"
-            "📲 Es 100% digital, con acceso mediante Google Drive.\n\n"
-            "💪 ¿Querés conocer todo lo que incluye el programa? 👇"
+            "¡Hola{nombre}! 👋🥊 ¡Qué bueno que me escribiste! Bienvenido a *TAPOUT XT* 🔥\n\n"
+            "¿Tenés ganas de entrenar desde tu casa, a tu ritmo y sin gimnasio? 💪 Es un programa que combina "
+            "artes marciales, fuerza, cardio y resistencia, para que entrenes de una forma dinámica y distinta "
+            "a la rutina de siempre.\n\n"
+            "📲 Lo seguís desde el celular, la compu o una TV compatible, cuando y donde quieras. "
+            "Es *100% digital*: te llega por Google Drive apenas confirmás el pago ✅\n\n"
+            "👇 ¿Te cuento todo lo que incluye? Mirá el detalle acá abajo"
         ),
         "link_carpeta_final": "https://drive.google.com/drive/folders/1-Qn0B2zDcroVxC5Wa1lD0GJlVR0I7LTi?usp=sharing",
         "que_incluye": [
@@ -751,16 +766,47 @@ PRODUCTOS = {
             "✅ Pago único, sin cuotas mensuales.\n"
             "💰 *Pack completo: $8.999 ARS.*"
         ),
-        "mensaje_precio": (
-            "🎬 *Mirá 3 muestras del programa, para que veas cómo se entrena:*\n\n"
-            "1️⃣ *Abdominales extremas* 🔥\n"
-            "https://drive.google.com/file/d/1z9Jg_pp3ihwSl8Bw9fNG84x-DOFbbeoP/view?usp=sharing\n\n"
-            "2️⃣ *Boxeo thailandés* 🥊\n"
-            "https://drive.google.com/file/d/1gSALtUQkB9Yb9t4At6Z4Gu4tAmm3ZKYG/view?usp=sharing\n\n"
-            "3️⃣ *Rutina de cardio* 💪\n"
-            "https://drive.google.com/file/d/1Xn3cqmfbXJ7096vOQm_pP6YEkXJZf2t_/view?usp=sharing\n\n"
-            "📲 Tocá *QUIERO* (o escribilo) y te cuento cómo recibís el acceso y te paso el ALIAS 👇"
-        ),
+        "mensaje_precio": [
+            (
+                "🎬 *Mirá 3 muestras del programa, para que veas cómo se entrena:*\n\n"
+                "1️⃣ *TAPOUT - 01 | Abdominales Extremas*\n"
+                "https://drive.google.com/file/d/1z9Jg_pp3ihwSl8Bw9fNG84x-DOFbbeoP/view?usp=sharing\n\n"
+                "2️⃣ *TAPOUT - 02 | Boxeo Thailandés*\n"
+                "https://drive.google.com/file/d/1gSALtUQkB9Yb9t4At6Z4Gu4tAmm3ZKYG/view?usp=sharing\n\n"
+                "3️⃣ *TAPOUT - 03 | Cardio de Alta Intensidad*\n"
+                "https://drive.google.com/file/d/1Xn3cqmfbXJ7096vOQm_pP6YEkXJZf2t_/view?usp=sharing\n\n"
+                "🎥 *TAPOUT XT · 12 entrenamientos*\n\n"
+                "01 | Test Físico Inicial\n"
+                "02 | Circuito de Cardio Pliométrico\n"
+                "03 | Cardio, Potencia y Resistencia\n"
+                "04 | Cardio de Recuperación\n"
+                "05 | Cardio Puro\n"
+                "06 | Cardio y Abdominales\n"
+                "07 | Core, Cardio y Equilibrio\n"
+                "08 | Circuito de Intervalos Máximos\n"
+                "09 | Intervalos Máximos Pliométricos\n"
+                "10 | Recuperación Máxima\n"
+                "11 | Abdominales\n"
+                "12 | Entrenamiento MIS"
+            ),
+            (
+                "🎥 *TAPOUT · 13 entrenamientos*\n\n"
+                "01 | Abdominales Extremas\n"
+                "02 | Boxeo Thailandés\n"
+                "03 | Cardio de Alta Intensidad\n"
+                "04 | Combate Cuerpo a Cuerpo\n"
+                "05 | Contacto en Combate\n"
+                "06 | Definición Muscular\n"
+                "07 | Extensión en Combate\n"
+                "08 | Fortalecimiento Integral\n"
+                "09 | Glúteos y Bíceps\n"
+                "10 | Piernas y Espalda\n"
+                "11 | Potencia y Fuerza de Tren Superior\n"
+                "12 | Resistencia Abdominal\n"
+                "13 | Yoga y Elongación\n\n"
+                "📲 Tocá *QUIERO* (o escribilo) y te cuento cómo recibís el acceso y te paso el ALIAS 👇"
+            ),
+        ],
         "mensaje_entrega": (
             "✅ *¡Pago confirmado!* 🥊\n\n"
             "Acá tenés tu *TAPOUT XT*, con todo el material listo para ver:\n"
