@@ -615,6 +615,18 @@ def programar_recordatorio_alias(numero, clave):
     _armar(0, pasos[0][0])
 
 
+def _enviar_mensaje_precio(to, producto, pausa=None):
+    """Envía el "mensaje_precio" del producto. Puede ser un texto o una LISTA de textos
+    (se mandan uno por uno, con la pausa entre ellos)."""
+    mp = producto.get("mensaje_precio")
+    mensajes = list(mp) if isinstance(mp, (list, tuple)) else [mp]
+    pausa = PAUSA_MENSAJES if pausa is None else pausa
+    for i, texto in enumerate(mensajes):
+        if i > 0:
+            time.sleep(pausa)
+        enviar_mensaje_texto(to, texto)
+
+
 def programar_recordatorio_compra(numero, clave):
     """Programa los dos recordatorios (3 minutos y 1 hora) para este número.
     Si ya había recordatorios pendientes, los reemplaza (reinicia el conteo)."""
@@ -712,6 +724,19 @@ def programar_recordatorio_compra(numero, clave):
             PRODUCTOS[clave]["recordatorio_fuerte"].get("segundos", 300),
         ))
         timer_corto = threading.Timer(espera_f, _fuerte)
+    elif PRODUCTOS.get(clave, {}).get("recordatorio_corto"):
+        # Recordatorio propio del producto (texto en config.py). Solo sale si en ese tiempo
+        # el cliente NO tocó ningún botón ni escribió nada.
+        _t0_corto = time.time()
+        _cfg_corto = PRODUCTOS[clave]["recordatorio_corto"]
+
+        def _corto_personalizado():
+            RECORDATORIOS_PENDIENTES.pop(numero, None)
+            if ULTIMA_INTERACCION.get(numero, 0) > _t0_corto + 5:
+                return
+            _armar_recordatorio(numero, clave, _cfg_corto["texto"].replace("{nombre}", _nombre_saludo(numero)))
+
+        timer_corto = threading.Timer(float(_cfg_corto.get("segundos", 180)), _corto_personalizado)
     elif PRODUCTOS.get(clave, {}).get("sin_recordatorio_corto"):
         timer_corto = None  # este producto no manda nada a los 3 minutos
     else:
@@ -2338,7 +2363,7 @@ def _secuencia_pack_gamer(to, clave):
     time.sleep(PAUSA)
     _enviar_botones_gamer(to, clave, "informacion")
     time.sleep(PAUSA)
-    enviar_mensaje_texto(to, producto["mensaje_precio"])
+    _enviar_mensaje_precio(to, producto)
     time.sleep(PAUSA)
     _enviar_botones_gamer(to, clave, "compra")
     programar_recordatorio_compra(to, clave)
@@ -2443,7 +2468,7 @@ def _enviar_secuencia_ficha(to, clave):
         enviar_imagen(to, producto["imagen_muestra"])  # foto de muestra, antes del precio
         time.sleep(PAUSA)
     if producto.get("mensaje_precio"):
-        enviar_mensaje_texto(to, producto["mensaje_precio"])
+        _enviar_mensaje_precio(to, producto)
     else:
         enviar_mensaje_texto(
             to,
@@ -2570,7 +2595,7 @@ def _secuencia_oferta_libros(to, clave):
         enviar_imagen(to, producto["imagen_muestra"])
         time.sleep(PAUSA)
     if producto.get("mensaje_precio"):
-        enviar_mensaje_texto(to, producto["mensaje_precio"])
+        _enviar_mensaje_precio(to, producto)
     else:
         enviar_mensaje_texto(to, f"💰 *Precio:* {producto['precio']}")
     time.sleep(PAUSA)
