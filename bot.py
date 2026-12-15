@@ -146,6 +146,7 @@ RECORDATORIOS_PENDIENTES_LARGO = {}  # numero -> threading.Timer (el de 1 hora)
 RECORDATORIOS_PENDIENTES_MEDIO = {}  # numero -> threading.Timer (el de 10 minutos, solo con promo de bonus)
 ULTIMA_INTERACCION = {}  # numero -> timestamp (time.time()) de la última acción del usuario
 ALIAS_PENDIENTES = {}  # numero -> Timer del recordatorio "pediste el alias pero no pagaste"
+INTERES_PENDIENTES = {}  # numero -> Timer del seguimiento "viste el producto y no pediste el alias"
 class _ProductoActual(dict):
     """numero -> clave del último producto que el cliente vio o tocó. Se guarda
     también en la base, así sobrevive a un reinicio del servidor (si el disco
@@ -208,6 +209,9 @@ def cancelar_recordatorio(numero):
     timer_alias = ALIAS_PENDIENTES.pop(numero, None)
     if timer_alias:
         timer_alias.cancel()
+    timer_interes = INTERES_PENDIENTES.pop(numero, None)
+    if timer_interes:
+        timer_interes.cancel()
 
 
 def _armar_recordatorio(numero, clave, texto_mensaje):
@@ -550,6 +554,9 @@ def programar_recordatorio_alias(numero, clave):
     anterior = ALIAS_PENDIENTES.pop(numero, None)
     if anterior:
         anterior.cancel()
+    _interes = INTERES_PENDIENTES.pop(numero, None)  # pidió el alias: ya no hace falta preguntarle si está interesado
+    if _interes:
+        _interes.cancel()
     t0 = time.time()
     VENTANA = 23.7 * 3600  # WhatsApp: solo se puede escribir libremente hasta 24 h después del último mensaje del cliente
 
@@ -611,6 +618,101 @@ def programar_recordatorio_alias(numero, clave):
                 _armar(siguiente, max(pasos[siguiente][0] - transcurrido, 3600))
         except Exception as e:
             print("Error enviando seguimiento de alias:", e)
+
+    _armar(0, pasos[0][0])
+
+
+def programar_recordatorio_interes(numero, clave):
+    """SEGUIMIENTO PARA QUIEN VIO EL PRODUCTO Y NO PIDIÓ EL ALIAS (igual para todos los productos).
+    Pregunta si sigue interesado (config.py: SEGUIMIENTO_INTERES) a los 3 min, 10 min, 3 h y 23 h (este último con
+    descuento). Nunca de noche (0 a 8 hs), nunca fuera de la ventana de 24 h de WhatsApp, se corta si el
+    cliente escribe que no le interesa, y se reemplaza por el seguimiento de alias si pide los datos de pago."""
+    try:
+        import config as _cfg
+        pasos = list(getattr(_cfg, "SEGUIMIENTO_INTERES", []))
+        # Si el producto ya manda su propio recordatorio de 3 minutos, no repetimos el primer paso.
+        if numero in RECORDATORIOS_PENDIENTES and pasos and pasos[0][0] <= 300:
+            pasos = pasos[1:]
+        if not pasos:
+            return
+        _num_limpio = "".join(ch for ch in str(numero) if ch.isdigit())
+        if any(_num_limpio.startswith(p) for p in getattr(_cfg, "PREFIJOS_SIN_SEGUIMIENTO", [])):
+            return
+        if esta_no_molestar(numero):
+            return
+    except Exception as e:
+        print("Error programando seguimiento de interés:", e)
+        return
+
+    anterior = INTERES_PENDIENTES.pop(numero, None)
+    if anterior:
+        anterior.cancel()
+    t0 = time.time()
+    VENTANA = 23.7 * 3600
+
+    def _armar(indice, espera):
+        t = threading.Timer(max(espera, 1), _disparar, args=(indice,))
+        t.daemon = True
+        INTERES_PENDIENTES[numero] = t
+        t.start()
+
+    def _disparar(indice):
+        INTERES_PENDIENTES.pop(numero, None)
+        try:
+            if esta_no_molestar(numero):
+                return
+            # La ventana de WhatsApp se cuenta desde el último mensaje del cliente.
+            base = max(t0, ULTIMA_INTERACCION.get(numero, 0))
+            if time.time() - base > VENTANA:
+                return
+            ahora = datetime.now(timezone(timedelta(hours=-3)))
+            if ahora.hour < 8:
+                hasta_8 = (ahora.replace(hour=8, minute=0, second=0, microsecond=0) - ahora).total_seconds()
+                es_ultimo = indice == len(pasos) - 1
+                if not (es_ultimo and (time.time() + hasta_8 - base) > VENTANA):
+                    _armar(indice, hasta_8)
+                    return
+            # Si justo está chateando con nosotros, esperamos un rato más.
+            if time.time() - ULTIMA_INTERACCION.get(numero, 0) < 600:
+                _armar(indice, 900)
+                return
+            producto = _producto_para(numero, clave)
+            if not producto:
+                return
+            plantilla = pasos[indice][1]
+            descuento = pasos[indice][2] if len(pasos[indice]) > 2 else 0
+            extra = {}
+            if descuento:
+                valor_actual = float(producto.get("precio_valor") or 0)
+                nuevo_valor = int(round(valor_actual * (100 - descuento) / 100 / 10.0) * 10)
+                nuevo_precio = "$" + f"{nuevo_valor:,}".replace(",", ".")
+                horas = getattr(_cfg_desc(), "HORAS_VALIDEZ_DESCUENTO", 12)
+                vence_ts = time.time() + horas * 3600
+                activar_promo_hoy(numero, clave, nuevo_precio, nuevo_valor, vence_ts=vence_ts)
+                vence_txt = datetime.fromtimestamp(vence_ts, timezone(timedelta(hours=-3))).strftime("%H:%M")
+                extra = {"{precio_descuento}": nuevo_precio, "{precio_normal}": str(producto["precio"]),
+                         "{vence}": vence_txt, "{descuento}": str(descuento)}
+                producto = _producto_para(numero, clave) or producto
+            _c = _cfg_desc()
+            gancho = getattr(_c, "GANCHO_SEGUIMIENTO", {}).get(clave) or getattr(_c, "GANCHO_SEGUIMIENTO_DEFAULT", "")
+            _nom = _nombre_saludo(numero)  # " Juan" o ""
+            texto = (
+                plantilla.replace("{nombre_simple}", _nom.strip() or "Hola")
+                .replace("{nombre}", _nom)
+                .replace("{producto}", producto["titulo"])
+                .replace("{precio}", str(producto["precio"]))
+                .replace("{gancho}", gancho)
+            )
+            for k, v in extra.items():
+                texto = texto.replace(k, v)
+            enviar_mensaje_texto(numero, texto)
+            enviar_botones_pack(numero, clave, texto="¿Cómo querés avanzar?", incluir_ver=True)
+            siguiente = indice + 1
+            if siguiente < len(pasos):
+                transcurrido = time.time() - t0
+                _armar(siguiente, max(pasos[siguiente][0] - transcurrido, 300))
+        except Exception as e:
+            print("Error enviando seguimiento de interés:", e)
 
     _armar(0, pasos[0][0])
 
@@ -781,6 +883,9 @@ def programar_recordatorio_compra(numero, clave):
         timer_promo.daemon = True
         RECORDATORIOS_PENDIENTES_MEDIO[numero] = timer_promo
         timer_promo.start()
+
+    # Seguimiento "¿seguís interesado?" (3 min, 10 min, 3 h y 23 h) para quien vio el producto y no pide el alias.
+    programar_recordatorio_interes(numero, clave)
 
 # Gemini: usamos la "Interactions API", que es la que funciona con las claves
 # nuevas de Google AI Studio (las que empiezan con "AQ.").
