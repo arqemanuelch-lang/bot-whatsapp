@@ -181,6 +181,16 @@ GANCHO_SEGUIMIENTO = {
 }
 GANCHO_SEGUIMIENTO_DEFAULT = "Que no se te pase: empezá 2027 con esto ya resuelto 🙌"
 
+# Dudas típicas del PACK GAMER (requisitos, "me anda en mi PC", netbook, descarga, instalación, emulador, TeraBox).
+# Si el cliente escribe alguna de estas palabras mientras mira el Pack Gamer (o nombra el pack), el bot contesta
+# solo con el mensaje "requisitos_pc" del producto y le deja el botón de compra.
+PALABRAS_DUDAS_GAMER = (
+    "requisito", "mi pc", "mi compu", "mi computadora", "mi notebook", "mi netbook", "netbook", "notebook",
+    "funciona", "funcionan", "me anda", "me sirve", "va a andar", "me corre", "corren", "windows", "memoria ram", " ram ",
+    "descarg", "instal", "emulador", "terabox", "tera box", "como se juega", "como funciona", "que necesito",
+    "como lo recibo", "como me lo mandan", "como me llega", "es online", "sin internet",
+)
+
 # Horas que dura el descuento final (se cuenta desde que se manda el mensaje).
 HORAS_VALIDEZ_DESCUENTO = 12
 SEGUNDOS_PEDIR_COMENTARIO = 120   # cuánto espera después de entregar (120 = 2 minutos)
@@ -662,10 +672,11 @@ PRODUCTOS = {
         "texto_entrega": "el enlace digital del PACK GAMER",
         "descripcion_entrega": "el PACK GAMER — 78 videojuegos para PC",
         "link_carpeta_final": "https://www.1024tera.com/spanish/sharing/link?surl=VHEDjhXw_J7mb5qF02usvA",
-        "mensaje_entrega": "🎉 *¡PAGO CONFIRMADO!*\n\n🎮 ¡Gracias por comprar el *PACK GAMER*!\n\n📦 Tu colección de 78 videojuegos y ediciones para PC está lista.\n\n🔗 *ENLACE DE ENTREGA:*\n{link}\n\n💻 Accedé al enlace para consultar y descargar los archivos.\n\n🙌 ¡Gracias por confiar en DROPLY!",
-        "saludo": "¡Hola! 👋🎮 ¡Gracias por tu interés en nuestro *PACK GAMER — 78 VIDEOJUEGOS CLÁSICOS PARA PC*!\n\n🕹️ Reviví los grandes clásicos que marcaron generaciones. Acción, aventura, estrategia, carreras, terror y mucho más.\n\n👇 ¡Mirá algunos de los juegos que incluye!",
-        "texto_incluye": "🎮 *ALGUNOS DE LOS JUEGOS DEL PACK*\n\n🏙️ GTA San Andreas\n🔫 Counter-Strike 1.6\n⚔️ Age of Empires I, II y III\n🧟 Resident Evil\n🏎️ Need for Speed Underground 2\n💥 Call of Duty\n🕹️ Half-Life y Half-Life 2\n🏡 The Sims\n🌻 Plants vs. Zombies\n\n🔥 ¡Y muchos títulos más!\n\n💻 *Para PC*\n📚 *78 videojuegos y ediciones en el catálogo.*",
-        "mensaje_precio": "🎮 *¡VOLVÉ A VIVIR LOS GRANDES CLÁSICOS!*\n\n🕹️ GTA San Andreas, Counter-Strike, Age of Empires, Need for Speed y muchos más te están esperando. 🔥\n\n💻 *PACK GAMER PARA PC*\n🎮 78 videojuegos y ediciones en el catálogo.\n\n💰 *PRECIO DE OFERTA: $5.999 ARS*\n\n✅ Un solo pago, sin suscripciones.\n📂 Entrega digital por TeraBox después de confirmar el pago.\n\n🚀 *¡Tu próxima aventura gamer empieza acá!*\n\n👇 Tocá el botón *COMPRAR AHORA*.\n\n✍️ O si preferís, escribí *ALIAS* y te paso los datos para que puedas realizar el pago. 🙌",
+        "mensaje_entrega": "🎉 *¡Pago confirmado!* Acá están tus *78 juegos* 🎮\n\n🔗 {link}\n\nEntrás, elegís el juego, lo descargás, lo instalás y a jugar 🕹️",
+        "mensaje_entrega_2": "🎥 *¿Primera vez con TeraBox?* Mirá este video, te enseña a descargar paso a paso 👇\nhttps://www.youtube.com/watch?v=kJ5Q_B1XdKw",
+        "saludo": "¡Hola! 👋🎮 Te cuento rápido de este pack:\n\n*78 videojuegos clásicos para tu PC* 🕹️ por un solo pago.\n\n👇 Mirá algunos de los que trae",
+        "texto_incluye": "🎮 *Algunos de los juegos:*\n\n🏙️ GTA San Andreas\n🔫 Counter-Strike 1.6\n⚔️ Age of Empires I, II y III\n🧟 Resident Evil\n🏎️ Need for Speed Underground 2\n💥 Call of Duty\n🕹️ Half-Life 1 y 2\n🏡 The Sims\n🌻 Plants vs. Zombies\n\n🔥 Y muchos más, hasta llegar a *78 juegos*",
+        "mensaje_precio": "💻 *¿Anda en tu PC?* Sí:\n✅ Windows 7 o superior\n✅ 2 GB de RAM\n✅ Funciona en las netbooks del Gobierno 🎓\n\n🎮 *¿Cómo se usa?* Descargás, instalás y jugás. No necesitás emulador.\n\n📲 *¿Cómo lo recibo?* Pagás, me mandás el comprobante y te llega el link de TeraBox con un video que te enseña a descargar 🎥\n\n💰 *$5.999, un solo pago.* Sin cuotas.\n\n👇 Tocá *COMPRAR AHORA* o escribí *ALIAS*",
         "catalogo_juegos": [
             'Age of Empires Gold',
             'Age of Empires II',
@@ -746,7 +757,7 @@ PRODUCTOS = {
             'Warcraft III: The Frozen Throne',
             'Yu-Gi-Oh! Power of Chaos',
         ],
-        "requisitos_pc": "💻 *REQUISITOS MÍNIMOS — PACK GAMER*\n\n🎮 *Configuración orientativa para juegos clásicos:*\n\n🖥️ Sistema operativo: Windows 10 u 11.\n⚙️ Procesador: Intel Core i3 o equivalente.\n🧠 Memoria RAM: 4 GB como referencia inicial.\n🎨 Gráficos: compatibles con los requisitos de cada juego.\n💾 Almacenamiento: espacio disponible según el videojuego.\n\n🎓 *¿TENÉS UNA NETBOOK DEL GOBIERNO?*\n\n🎮 ¡También podés disfrutar de muchos de los clásicos del PACK GAMER!\n\n✅ Una gran cantidad de juegos clásicos pueden funcionar sin problemas en determinadas netbooks del Gobierno.\n\n💻 La compatibilidad depende del modelo de tu computadora y de los requisitos de cada videojuego.\n\n🔥 ¡Reviví tus juegos favoritos y disfrutá horas de diversión!\n\n⚠️ Estos requisitos son orientativos y no garantizan compatibilidad con los 78 juegos.",
+        "requisitos_pc": "💻 *Requisitos:* Windows 7 o superior y 2 GB de RAM.\n\n🎓 En una netbook del Gobierno funciona bien (los juegos más pesados dependen del modelo).\n\n🔎 ¿Querés ver si un juego puntual corre en tu PC? Probalo acá (es orientativo): https://can-i-run-it.com/es/\n\n🎮 Descargás, instalás y jugás. No necesitás emulador.\n\n📲 Pagás, me mandás el comprobante y te llega el link de TeraBox con el video para descargar 🎥\n\n💰 $5.999, un solo pago.\n\n👇 ¿Los querés? Tocá el botón",
     },
     "entrenamiento_xt2": {
         "titulo": "TAPOUT XT — Programa de Entrenamiento",
