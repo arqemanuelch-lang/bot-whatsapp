@@ -2015,6 +2015,28 @@ def manejar_texto(from_number, msg_body_lower):
         )
         return
 
+    # Dudas típicas del Pack Gamer (requisitos, descarga, instalación, emulador, netbook...): se contestan
+    # solas con un mensaje completo (config.py: PRODUCTOS["pack_gamer_pc"]["requisitos_pc"]) para no tener que
+    # responder lo mismo a cada cliente. Solo si está mirando el Pack Gamer o lo nombra en el mensaje.
+    try:
+        _clave_g = "pack_gamer_pc"
+        if _clave_g in PRODUCTOS and PRODUCTOS[_clave_g].get("requisitos_pc"):
+            _palabras_g = getattr(_config, "PALABRAS_DUDAS_GAMER", ())
+            _habla_gamer = (PRODUCTO_ACTUAL.get(from_number) == _clave_g) or any(
+                x in msg_normalizado for x in ("gamer", "juegos", "videojuegos", "pack game"))
+            _es_duda = any(x in msg_normalizado for x in _palabras_g)
+            _pide_compra = any(f in msg_normalizado for f in ("alias", "quiero comprar", "quiero pagar", "comprobante"))
+            if _habla_gamer and _es_duda and not _pide_compra:
+                PRODUCTO_ACTUAL[from_number] = _clave_g
+                desactivar_modo_ia(from_number)
+                enviar_mensaje_texto(from_number, PRODUCTOS[_clave_g]["requisitos_pc"])
+                time.sleep(2)
+                _enviar_botones_gamer(from_number, _clave_g, "compra")
+                programar_recordatorio_compra(from_number, _clave_g)
+                return
+    except Exception as e:
+        print("Error respondiendo dudas del Pack Gamer:", e)
+
     # 0) ¿El mensaje menciona un producto puntual (ej: "arquitectura y
     #    construcción")? Si es así, vamos DIRECTO a la ficha de ese
     #    producto, sin pasar por la lista general NI por el modo IA.
@@ -3024,6 +3046,9 @@ def _enviar_contenido_principal(to, clave="kit_maestro"):
     pdf_entrega = str(producto.get("pdf_entrega", "")).strip()  # PDF alojado en la carpeta archivos/ del repo
     if producto.get("mensaje_entrega") and (link_carpeta or pdf_entrega):
         enviar_mensaje_texto(to, producto["mensaje_entrega"].replace("{link}", link_carpeta or ""))
+        if producto.get("mensaje_entrega_2"):
+            time.sleep(PAUSA_MENSAJES)  # segundo mensaje (ej: video tutorial de TeraBox)
+            enviar_mensaje_texto(to, producto["mensaje_entrega_2"])
         if pdf_entrega:
             time.sleep(2)
             url_pdf = f"{BASE_URL}/archivos/{pdf_entrega}" if BASE_URL else ""
