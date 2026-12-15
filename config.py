@@ -99,10 +99,11 @@ SEGUIMIENTO_ALIAS = [
      "📩 Apenas pagues, mandame la foto del comprobante y en un ratito lo tenés en tu celular 🚀"),
     (3600,
      "¡Hola{nombre}! 💛\n\n"
-     "Me quedé pensando en vos… ¿te imaginás ya teniendo *{producto}* en tu celular, listo para empezar hoy mismo? 🙌\n\n"
-     "Es *pago único de {precio}*, sin cuotas ni vueltas, y apenas me mandes el comprobante te lo envío "
-     "al instante por acá ⚡\n\n"
-     "¿Te quedó alguna duda? Preguntame lo que quieras, sin ningún compromiso 😊\n\n"
+     "¿Te imaginás ya teniendo *{producto}* en tu celular, listo para empezar hoy mismo? 🙌\n\n"
+     "Estás a *un solo paso*: es *pago único de {precio}*, sin cuotas ni vueltas. Transferís, me mandás el "
+     "comprobante y te lo envío por acá apenas lo confirmo ⚡\n\n"
+     "Lo que se deja para después, casi siempre queda sin hacer 😅 Hacelo ahora y mañana ya lo estás usando 💪\n\n"
+     "¿Alguna duda? Preguntame lo que quieras 😊\n\n"
      "👤 *Alias:* `{alias}`"),
     (3 * 3600,
      "¿Cómo va todo{nombre}? 😊\n\n"
@@ -115,8 +116,9 @@ SEGUIMIENTO_ALIAS = [
     (8 * 3600,
      "¡Hola{nombre}! 👋\n\n"
      "Tu *{producto}* sigue guardado esperándote 🎁\n\n"
-     "Sé que el día se complica y a veces las cosas quedan para después 😅 Pero si te interesa, hoy es un muy buen "
-     "momento para dar el paso: pagás *{precio}* al alias `{alias}`, me mandás el comprobante y lo recibís en el momento ⚡\n\n"
+     "Sé que el día se complica y a veces las cosas quedan para después 😅 Pero lo que te interesó hoy, mañana "
+     "se te va a olvidar. Si lo querés, este es el momento: pagás *{precio}* al alias `{alias}`, me mandás el "
+     "comprobante y lo recibís en cuanto lo confirmo ⚡\n\n"
      "Y si tenés cualquier duda, escribime que te respondo enseguida 🙌"),
     # ÚLTIMO mensaje (a las 23 h, antes de que se cierre la ventana de 24 h de WhatsApp): descuento del 30%.
     # El tercer valor es el % de descuento. Variables extra: {precio_descuento} {precio_normal} {descuento} {vence}
@@ -125,12 +127,60 @@ SEGUIMIENTO_ALIAS = [
      "No quiero que te quedes sin *{producto}*, así que te dejo un regalo: *{descuento}% de DESCUENTO* solo para vos 🎉\n\n"
      "❌ ~{precio_normal}~\n"
      "✅ *{precio_descuento}*\n\n"
-     "⏰ Válido hasta las *{vence} hs*.\n\n"
+     "⏰ Es el *último momento* para este precio: vence a las *{vence} hs* y después vuelve al valor normal.\n\n"
      "Para aprovecharlo, transferí al alias `{alias}` (titular: {titular}) y mandame el comprobante por acá. "
      "Lo recibís al instante 🚀\n\n"
      "Y si ya no te interesa, no pasa nada: escribime *\"no gracias\"* y no te molesto más 🙏😊",
      30),
 ]
+# ---------------------------------------------------------------------
+# SEGUIMIENTO PARA QUIEN VIO EL PRODUCTO Y NO PIDIÓ EL ALIAS (igual para TODOS los productos)
+# Se cuenta desde que el cliente ve la ficha del producto. Pregunta si sigue interesado: a los 3 min (solo si el
+# producto no manda ya su propio recordatorio de 3 min), 10 min, 3 h y 23 h (con descuento).
+# Tupla: (segundos desde que vio el producto, texto[, % de descuento]).
+# Variables: {nombre} {producto} {precio} {gancho}  (+ en el último: {precio_descuento} {precio_normal} {descuento} {vence})
+# Reglas (las mismas del seguimiento de alias): nada de 0 a 8 hs, no pasa de la ventana de 24 h de
+# WhatsApp, se corta con "no gracias" y se reemplaza por SEGUIMIENTO_ALIAS si el cliente pide el alias.
+# ---------------------------------------------------------------------
+SEGUIMIENTO_INTERES = [
+    (180,
+     "¡Hola{nombre}! 👋 Te escribo rápido: ¿seguís interesado en *{producto}*? 🤔\n\n"
+     "Vi que lo estuviste mirando y no quiero que se te pase.\n\n"
+     "Si te quedó alguna duda, preguntame lo que quieras 🙌\n"
+     "Y si ya lo decidiste, tocá *QUIERO* y te paso los datos 👇"),
+    (600,
+     "{nombre_simple}, una pregunta sincera: ¿qué te frenó? 💭\n\n"
+     "{gancho}\n\n"
+     "*{producto}* es *pago único de {precio}*, sin cuotas ni vueltas, y lo empezás a usar hoy mismo.\n\n"
+     "¿Tocás *QUIERO* y lo vemos? 🚀"),
+    (3 * 3600,
+     "¡Hola{nombre}! 😊 Lo que se deja para después, casi siempre queda sin hacer.\n\n"
+     "Con *{producto}* arrancás hoy, por un solo pago de *{precio}* 🔥\n\n"
+     "Tocá *QUIERO* y te paso el alias ahora mismo 👇"),
+    # ÚLTIMO mensaje (23 h, antes de que se cierre la ventana de WhatsApp): descuento del 30%.
+    (23 * 3600,
+     "¡Última oportunidad{nombre}! 🎁🔥\n\n"
+     "{gancho}\n\n"
+     "Por eso te dejo *{descuento}% de DESCUENTO* en *{producto}*:\n"
+     "❌ ~{precio_normal}~\n"
+     "✅ *{precio_descuento}*\n\n"
+     "⏰ Es el *último momento* para este precio: vence a las *{vence} hs* y después vuelve al valor normal.\n\n"
+     "Tocá *QUIERO* y te paso el alias. Y si ya no te interesa, escribime *\"no gracias\"* y no te molesto más 🙏😊",
+     30),
+]
+
+# Frase de "gancho" de cada producto para el seguimiento de interés (se inserta en {gancho}).
+GANCHO_SEGUIMIENTO = {
+    "entrenamiento_xt2": "No arranques 2027 sin un plan de entrenamiento 💪",
+    "artes_marciales": "Que 2027 sea el año en que por fin entrenás en serio 🥋",
+    "kit_maestro": "No arranques 2027 sin tus manuales a mano 🏗️",
+    "pack_gamer_pc": "Arrancá 2027 con 78 juegos clásicos en tu PC 🎮",
+    "pack_retro_games": "Que 2027 te encuentre jugando tus clásicos 🕹️",
+    "kit_invitaciones": "Tené listas las invitaciones de tus eventos de 2027 🎉",
+    "influir_masas": "Empezá 2027 con una herramienta para comunicar mejor 🎤",
+}
+GANCHO_SEGUIMIENTO_DEFAULT = "Que no se te pase: empezá 2027 con esto ya resuelto 🙌"
+
 # Horas que dura el descuento final (se cuenta desde que se manda el mensaje).
 HORAS_VALIDEZ_DESCUENTO = 12
 SEGUNDOS_PEDIR_COMENTARIO = 120   # cuánto espera después de entregar (120 = 2 minutos)
@@ -715,26 +765,25 @@ PRODUCTOS = {
         "recordatorio_corto": {
             "segundos": 180,
             "texto": (
-                "¡Hola{nombre}! 😊 ¿Cómo va todo?\n\n"
-                "Quería saber si pudiste mirar todo lo que incluye *TAPOUT XT* 🥊\n\n"
-                "🎥 Tenés *25 entrenamientos en video* (12 de TAPOUT XT y 13 de TAPOUT), y además te llevás "
-                "de regalo, aparte:\n"
+                "¡Hola{nombre}! 😊 ¿Pudiste mirar las muestras? 👀🥊\n\n"
+                "Fijate lo que te llevás con *TAPOUT XT*:\n"
+                "🎥 *25 entrenamientos en video* (12 de TAPOUT XT + 13 de TAPOUT)\n"
                 "📋 Plan de entrenamiento\n"
                 "🥗 Plan de alimentación\n"
                 "🔥 Guía de adelgazamiento de 10 días\n\n"
-                "💰 Todo por un *pago único de $8.999*.\n\n"
-                "¿Te quedó alguna duda? Preguntame lo que quieras, que te respondo enseguida 🙌\n\n"
-                "Y si ya lo decidiste, tocá *QUIERO* y te paso los datos 👇"
+                "💰 Todo por *un solo pago de $8.999*. Menos de lo que sale un mes de gimnasio, y esto es tuyo para siempre 💪\n\n"
+                "Cada día que lo dejás para después es un día más sin empezar. Si querés arrancar hoy, tocá *QUIERO* "
+                "y te paso el alias ahora mismo 👇\n\n"
+                "Y si te quedó alguna duda, escribime que te respondo enseguida 🙌"
             ),
         },
         "saludo": (
-            "¡Hola{nombre}! 👋🥊 ¡Qué bueno que me escribiste! Bienvenido a *TAPOUT XT* 🔥\n\n"
-            "¿Tenés ganas de entrenar desde tu casa, a tu ritmo y sin gimnasio? 💪 Es un programa que combina "
-            "artes marciales, fuerza, cardio y resistencia, para que entrenes de una forma dinámica y distinta "
-            "a la rutina de siempre.\n\n"
-            "📲 Lo seguís desde el celular, la compu o una TV compatible, cuando y donde quieras. "
+            "¡Hola{nombre}! 👋🔥 ¡Qué bueno que me escribiste!\n\n"
+            "Si querés cambiar tu cuerpo *sin pagar gimnasio, sin horarios y sin salir de tu casa*, llegaste al lugar justo 💪\n\n"
+            "*TAPOUT XT* es un programa de entrenamiento en video que combina artes marciales, fuerza, cardio y resistencia. "
+            "Lo seguís desde el celular, la compu o la tele, cuando y donde quieras 📲\n\n"
             "Es *100% digital*: te llega por Google Drive apenas confirmás el pago ✅\n\n"
-            "👇 ¿Te cuento todo lo que incluye? Mirá el detalle acá abajo"
+            "👇 Te muestro en un minuto todo lo que te llevás"
         ),
         "link_carpeta_final": "https://drive.google.com/drive/folders/1-Qn0B2zDcroVxC5Wa1lD0GJlVR0I7LTi?usp=sharing",
         "que_incluye": [
@@ -749,26 +798,23 @@ PRODUCTOS = {
             "Pago único, sin cuotas mensuales",
         ],
         "texto_incluye": (
-            "🔥 *TAPOUT XT — ENTRENÁ DESDE CASA* 🥊\n"
-            "Es un programa de acondicionamiento físico inspirado en las artes marciales, "
-            "que combina ejercicios de fuerza, resistencia, coordinación y cardio.\n\n"
-            "📦 *¿Qué encontrás en el pack?*\n"
-            "🥊 Entrenamientos guiados en video.\n"
-            "💪 Rutinas para trabajar diferentes grupos musculares.\n"
-            "🔥 Ejercicios cardiovasculares y de acondicionamiento físico.\n"
-            "📋 Material de planificación de entrenamientos.\n"
-            "🥗 Guías de alimentación y material complementario.\n"
-            "📲 Todo organizado digitalmente para que puedas seguirlo desde casa.\n\n"
-            "🎁 *Y además te llevás, aparte:*\n"
-            "📋 *Plan de entrenamiento* (PDF)\n"
-            "🥗 *Plan de alimentación* (PDF)\n"
-            "🔥 *Guía de adelgazamiento de 10 días* (PDF)\n\n"
-            "✅ Pago único, sin cuotas mensuales.\n"
-            "💰 *Pack completo: $8.999 ARS.*"
+            "🥊 *TAPOUT XT: tu gimnasio completo en el celular* 🔥\n\n"
+            "📦 *Esto es lo que te llevás:*\n"
+            "🎥 *25 entrenamientos en video*: boxeo, cardio, abdominales, glúteos, piernas, yoga y más\n"
+            "💪 Rutinas para trabajar todos los grupos musculares\n"
+            "🔥 Ejercicios cardiovasculares y de acondicionamiento físico\n"
+            "📲 Todo organizado para seguirlo desde casa, a tu ritmo\n\n"
+            "🎁 *Y además, aparte:*\n"
+            "📋 *Plan de entrenamiento* (PDF): sabés qué hacer cada día\n"
+            "🥗 *Plan de alimentación* (PDF): para ver resultados de verdad\n"
+            "⚡ *Guía de adelgazamiento de 10 días* (PDF)\n\n"
+            "♾️ Es tuyo *para siempre*: lo mirás cuando quieras, las veces que quieras.\n"
+            "✅ Sin cuotas ni mensualidades.\n\n"
+            "💸 *Pago único: $8.999.* Es menos de lo que cuesta un mes de gimnasio, y esto lo usás toda la vida."
         ),
         "mensaje_precio": [
             (
-                "🎬 *Mirá 3 muestras del programa, para que veas cómo se entrena:*\n\n"
+                "👀 *Antes de decidir, mirá cómo son los entrenamientos. Probá estas 3 muestras:*\n\n"
                 "1️⃣ *TAPOUT - 01 | Abdominales Extremas*\n"
                 "https://drive.google.com/file/d/1z9Jg_pp3ihwSl8Bw9fNG84x-DOFbbeoP/view?usp=sharing\n\n"
                 "2️⃣ *TAPOUT - 02 | Boxeo Thailandés*\n"
@@ -804,7 +850,10 @@ PRODUCTOS = {
                 "11 | Potencia y Fuerza de Tren Superior\n"
                 "12 | Resistencia Abdominal\n"
                 "13 | Yoga y Elongación\n\n"
-                "📲 Tocá *QUIERO* (o escribilo) y te cuento cómo recibís el acceso y te paso el ALIAS 👇"
+                "🔥 Son *25 entrenamientos + 3 guías* por un solo pago de *$8.999*.\n\n"
+                "Cada día que lo dejás para después es un día más sin empezar 💭 "
+                "Si querés arrancar hoy, tocá *✅ QUIERO* (o escribilo) y te paso el alias ahora mismo 🚀 "
+                "Apenas me mandás el comprobante, te llega todo 👇"
             ),
         ],
         "mensaje_entrega": (
